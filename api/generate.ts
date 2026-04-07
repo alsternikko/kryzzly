@@ -120,9 +120,26 @@ Svara ENBART med ett JSON-objekt (ingen markdown, inga kodblock), med denna stru
     }));
 
     return res.status(200).json(data);
-  } catch (err) {
+  } catch (err: unknown) {
     console.error("Crossword generation failed:", err);
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return res.status(500).json({ error: `Kunde inte skapa korsordet: ${message}` });
+
+    let userMessage = "Något gick fel vid genereringen. Försök igen.";
+
+    if (err && typeof err === "object" && "status" in err) {
+      const apiErr = err as { status: number; message?: string; error?: { message?: string } };
+      const msg = (apiErr.error?.message || apiErr.message || "").toLowerCase();
+
+      if (msg.includes("credit balance")) {
+        userMessage = "API-kontot har inte tillräckligt med kredit. Kontrollera Plans & Billing på console.anthropic.com.";
+      } else if (apiErr.status === 401 || msg.includes("authentication") || msg.includes("api key")) {
+        userMessage = "Ogiltig API-nyckel. Kontrollera ANTHROPIC_API_KEY i Vercel.";
+      } else if (apiErr.status === 429 || msg.includes("rate")) {
+        userMessage = "För många förfrågningar. Vänta en stund och försök igen.";
+      } else if (apiErr.status === 529 || msg.includes("overloaded")) {
+        userMessage = "API:t är överbelastat just nu. Försök igen om en stund.";
+      }
+    }
+
+    return res.status(500).json({ error: userMessage });
   }
 }
