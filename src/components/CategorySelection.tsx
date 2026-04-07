@@ -5,33 +5,48 @@ interface Props {
   onSelect: (category: string) => void;
 }
 
+const tileColors = [
+  "bg-lego-red",
+  "bg-lego-blue",
+  "bg-lego-green",
+  "bg-lego-orange",
+  "bg-lego-red",
+  "bg-lego-blue",
+  "bg-lego-green",
+  "bg-lego-orange",
+  "bg-lego-blue",
+  "bg-lego-red",
+  "bg-lego-green",
+  "bg-lego-orange",
+];
+
 export function CategorySelection({ onSelect }: Props) {
   const [customTopic, setCustomTopic] = useState("");
 
   return (
     <div className="w-full max-w-4xl mx-auto">
-      <h2 className="text-2xl md:text-3xl font-bold text-gray-800 text-center mb-2">
-        Välj ett ämne
+      <h2 className="text-2xl md:text-3xl font-black text-lego-black text-center mb-2">
+        Valj ett amne
       </h2>
-      <p className="text-gray-500 text-center mb-8">
+      <p className="text-lego-black/50 text-center mb-8 font-bold">
         Vad vill du att korsordet ska handla om?
       </p>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 md:gap-4 mb-8">
-        {CATEGORIES.map((cat: Category) => (
+        {CATEGORIES.map((cat: Category, i: number) => (
           <button
             key={cat.id}
             onClick={() => onSelect(cat.label)}
-            className="group flex flex-col items-center justify-center gap-2 p-4 md:p-6
-                       bg-white/80 backdrop-blur-sm rounded-2xl border-2 border-white/60
-                       shadow-sm hover:shadow-lg hover:border-purple-300 hover:bg-white
-                       hover:scale-105 active:scale-95
-                       transition-all duration-200 cursor-pointer"
+            className={`group flex flex-col items-center justify-center gap-2 p-4 md:p-6
+                       ${tileColors[i]} rounded-lego shadow-lego
+                       hover:shadow-lego-pressed hover:translate-y-[2px]
+                       active:shadow-none active:translate-y-[4px]
+                       transition-all duration-100 cursor-pointer`}
           >
-            <span className="text-3xl md:text-4xl group-hover:scale-110 transition-transform">
+            <span className="text-3xl md:text-4xl drop-shadow-sm">
               {cat.emoji}
             </span>
-            <span className="text-sm md:text-base font-semibold text-gray-700 group-hover:text-purple-700">
+            <span className="text-sm md:text-base font-extrabold text-white drop-shadow-sm">
               {cat.label}
             </span>
           </button>
@@ -48,20 +63,22 @@ export function CategorySelection({ onSelect }: Props) {
               onSelect(customTopic.trim());
             }
           }}
-          placeholder="Eget ämne..."
-          className="w-full sm:w-80 px-5 py-3 rounded-xl border-2 border-gray-200
-                     bg-white/80 backdrop-blur-sm text-gray-800 placeholder-gray-400
-                     focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-200
-                     text-base transition-all"
+          placeholder="Eget amne..."
+          className="w-full sm:w-80 px-5 py-3 rounded-lego border-3 border-lego-black/10
+                     bg-white text-lego-black placeholder-lego-black/30
+                     focus:outline-none focus:border-lego-blue focus:ring-2 focus:ring-lego-blue/20
+                     text-base font-bold shadow-lego-card transition-all"
         />
         <button
           onClick={() => customTopic.trim() && onSelect(customTopic.trim())}
           disabled={!customTopic.trim()}
-          className="px-6 py-3 rounded-xl bg-purple-600 text-white font-semibold
-                     hover:bg-purple-700 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed
-                     transition-all shadow-md hover:shadow-lg"
+          className="px-6 py-3 rounded-lego bg-lego-yellow text-lego-black font-extrabold
+                     shadow-lego hover:shadow-lego-pressed hover:translate-y-[2px]
+                     active:shadow-none active:translate-y-[4px]
+                     disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-lego
+                     transition-all duration-100"
         >
-          Välj
+          Valj
         </button>
       </div>
     </div>

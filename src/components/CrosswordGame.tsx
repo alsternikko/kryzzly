@@ -11,7 +11,6 @@ export function CrosswordGame({ data, onNewGame }: Props) {
   const gridData = useRef<GridData>(buildGrid(data.words));
   const { cells, rows, cols, numberedWords } = gridData.current;
 
-  // User input state: row,col -> letter
   const [userInput, setUserInput] = useState<Record<string, string>>({});
   const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null);
   const [selectedDirection, setSelectedDirection] = useState<"across" | "down">("across");
@@ -31,14 +30,12 @@ export function CrosswordGame({ data, onNewGame }: Props) {
 
     setSelectedCell((prev) => {
       if (prev && prev.row === row && prev.col === col) {
-        // Toggle direction on re-click
         setSelectedDirection((d) => (d === "across" ? "down" : "across"));
         return prev;
       }
       return { row, col };
     });
 
-    // Focus the input
     const key = getCellKey(row, col);
     setTimeout(() => inputRefs.current[key]?.focus(), 0);
   }, [cells]);
@@ -107,7 +104,6 @@ export function CrosswordGame({ data, onNewGame }: Props) {
     moveToNext(row, col, selectedDirection);
   }, [selectedDirection, moveToNext]);
 
-  // Check if solved
   useEffect(() => {
     let allCorrect = true;
     for (let r = 0; r < rows; r++) {
@@ -129,7 +125,6 @@ export function CrosswordGame({ data, onNewGame }: Props) {
   const isHighlighted = (row: number, col: number): boolean => {
     if (!selectedCell) return false;
     if (selectedDirection === "across" && row === selectedCell.row) {
-      // Check if same word
       for (const w of data.words) {
         if (
           w.direction === "across" &&
@@ -167,13 +162,7 @@ export function CrosswordGame({ data, onNewGame }: Props) {
         w.direction === "across"
           ? selectedCell.row === w.row && selectedCell.col >= w.col && selectedCell.col < w.col + w.word.length
           : selectedCell.col === w.col && selectedCell.row >= w.row && selectedCell.row < w.row + w.word.length;
-      if (
-        (w.direction === selectedDirection && inWord) ||
-        (!inWord && w.direction !== selectedDirection)
-      ) {
-        continue;
-      }
-      if (inWord) {
+      if (inWord && w.direction === selectedDirection) {
         const newInput = { ...userInput };
         const newRevealed = new Set(revealedCells);
         for (let i = 0; i < w.word.length; i++) {
@@ -188,9 +177,8 @@ export function CrosswordGame({ data, onNewGame }: Props) {
         return;
       }
     }
-    // Fallback: reveal based on selected direction
+    // Fallback: reveal any word containing the selected cell
     for (const w of data.words) {
-      if (w.direction !== selectedDirection) continue;
       const inWord =
         w.direction === "across"
           ? selectedCell.row === w.row && selectedCell.col >= w.col && selectedCell.col < w.col + w.word.length
@@ -219,32 +207,36 @@ export function CrosswordGame({ data, onNewGame }: Props) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-800">
+          <h2 className="text-2xl md:text-3xl font-black text-lego-black">
             {data.title}
           </h2>
-          <p className="text-sm text-gray-500">{data.words.length} ord</p>
+          <p className="text-sm text-lego-black/50 font-bold">{data.words.length} ord</p>
         </div>
         <div className="flex gap-2 flex-wrap">
           <button
             onClick={() => setShowErrors((v) => !v)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all
-                       ${showErrors ? "bg-red-100 text-red-700 border-2 border-red-300" : "bg-white/80 text-gray-600 border-2 border-gray-200 hover:border-gray-300"}`}
+            className={`px-4 py-2 rounded-lego text-sm font-extrabold transition-all duration-100 shadow-lego
+                       hover:shadow-lego-pressed hover:translate-y-[2px] active:shadow-none active:translate-y-[4px]
+                       ${showErrors ? "bg-lego-red text-white" : "bg-white text-lego-black border-2 border-lego-black/10"}`}
           >
-            {showErrors ? "Dölj fel" : "Visa fel"}
+            {showErrors ? "Dolj fel" : "Visa fel"}
           </button>
           <button
             onClick={handleRevealWord}
             disabled={!selectedCell}
-            className="px-4 py-2 rounded-xl text-sm font-semibold bg-white/80 text-gray-600
-                       border-2 border-gray-200 hover:border-purple-300 disabled:opacity-40
-                       disabled:cursor-not-allowed transition-all"
+            className="px-4 py-2 rounded-lego text-sm font-extrabold bg-white text-lego-black
+                       border-2 border-lego-black/10 shadow-lego
+                       hover:shadow-lego-pressed hover:translate-y-[2px] active:shadow-none active:translate-y-[4px]
+                       disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0
+                       transition-all duration-100"
           >
             Visa ord
           </button>
           <button
             onClick={onNewGame}
-            className="px-4 py-2 rounded-xl text-sm font-semibold bg-purple-600 text-white
-                       hover:bg-purple-700 transition-all shadow-md"
+            className="px-4 py-2 rounded-lego text-sm font-extrabold bg-lego-yellow text-lego-black
+                       shadow-lego hover:shadow-lego-pressed hover:translate-y-[2px]
+                       active:shadow-none active:translate-y-[4px] transition-all duration-100"
           >
             Nytt korsord
           </button>
@@ -253,9 +245,9 @@ export function CrosswordGame({ data, onNewGame }: Props) {
 
       {/* Solved banner */}
       {solved && (
-        <div className="mb-6 p-4 rounded-2xl bg-green-100 border-2 border-green-300 text-center">
-          <span className="text-2xl">🎉</span>
-          <p className="text-lg font-bold text-green-700 mt-1">Grattis! Du löste korsordet!</p>
+        <div className="mb-6 p-5 rounded-lego bg-lego-green text-white text-center shadow-lego-lg">
+          <span className="text-3xl">🎉</span>
+          <p className="text-lg font-black mt-1">Grattis! Du loste korsordet!</p>
         </div>
       )}
 
@@ -263,10 +255,11 @@ export function CrosswordGame({ data, onNewGame }: Props) {
         {/* Grid */}
         <div className="overflow-x-auto pb-4">
           <div
-            className="inline-grid gap-0 border border-gray-800 bg-gray-800"
+            className="inline-grid gap-0 rounded-lg overflow-hidden shadow-lego-lg border-2 border-lego-black/20"
             style={{
               gridTemplateColumns: `repeat(${cols}, ${cellSize}px)`,
               gridTemplateRows: `repeat(${rows}, ${cellSize}px)`,
+              background: '#1B1B1B',
             }}
           >
             {Array.from({ length: rows }).map((_, r) =>
@@ -276,8 +269,7 @@ export function CrosswordGame({ data, onNewGame }: Props) {
                   return (
                     <div
                       key={getCellKey(r, c)}
-                      className="bg-gray-800"
-                      style={{ width: cellSize, height: cellSize }}
+                      style={{ width: cellSize, height: cellSize, background: '#1B1B1B' }}
                     />
                   );
                 }
@@ -289,23 +281,28 @@ export function CrosswordGame({ data, onNewGame }: Props) {
                 const isRevealed = revealedCells.has(key);
                 const isCorrectAndSolved = solved;
 
-                let bgColor = "bg-white";
-                if (isSelected) bgColor = "bg-purple-200";
-                else if (highlighted) bgColor = "bg-purple-50";
-                if (isError) bgColor = "bg-red-100";
-                if (isRevealed) bgColor = "bg-blue-50";
-                if (isCorrectAndSolved) bgColor = "bg-green-50";
+                let bgColor = "#FFFFFF";
+                if (isSelected) bgColor = "#FFED00";
+                else if (highlighted) bgColor = "#FFF8CC";
+                if (isError) bgColor = "#FFD4D4";
+                if (isRevealed) bgColor = "#D4EAFF";
+                if (isCorrectAndSolved) bgColor = "#D4F5DD";
 
                 return (
                   <div
                     key={key}
-                    className={`relative border border-gray-300 ${bgColor} cursor-pointer transition-colors`}
-                    style={{ width: cellSize, height: cellSize }}
+                    className="relative cursor-pointer transition-colors"
+                    style={{
+                      width: cellSize,
+                      height: cellSize,
+                      background: bgColor,
+                      border: '1px solid #D0CFC0',
+                    }}
                     onClick={() => handleCellClick(r, c)}
                   >
                     {cell.number && (
                       <span
-                        className="absolute top-0 left-0.5 text-gray-600 font-semibold leading-none select-none pointer-events-none"
+                        className="absolute top-0 left-0.5 font-black leading-none select-none pointer-events-none text-lego-black/60"
                         style={{ fontSize: cellSize > 36 ? 10 : 8 }}
                       >
                         {cell.number}
@@ -320,10 +317,13 @@ export function CrosswordGame({ data, onNewGame }: Props) {
                       onFocus={() => {
                         setSelectedCell({ row: r, col: c });
                       }}
-                      className={`absolute inset-0 w-full h-full text-center font-bold bg-transparent
-                                 outline-none caret-transparent select-none
-                                 ${isError ? "text-red-600" : isRevealed ? "text-blue-600" : "text-gray-800"}`}
-                      style={{ fontSize: cellSize > 36 ? 20 : 16, paddingTop: cell.number ? 4 : 0 }}
+                      className="absolute inset-0 w-full h-full text-center font-black bg-transparent
+                                 outline-none caret-transparent select-none"
+                      style={{
+                        fontSize: cellSize > 36 ? 20 : 16,
+                        paddingTop: cell.number ? 4 : 0,
+                        color: isError ? '#E3000B' : isRevealed ? '#0055BF' : '#1B1B1B',
+                      }}
                       maxLength={2}
                       autoComplete="off"
                       autoCorrect="off"
@@ -341,12 +341,12 @@ export function CrosswordGame({ data, onNewGame }: Props) {
         {/* Clues */}
         <div className="flex-1 min-w-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6">
-            <div>
-              <h3 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
-                <span className="w-6 h-6 rounded bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">→</span>
-                Vågrätt
+            <div className="bg-white rounded-lego p-4 shadow-lego-card">
+              <h3 className="text-base font-black text-lego-black mb-3 flex items-center gap-2">
+                <span className="w-7 h-7 rounded-lg bg-lego-blue text-white text-xs font-black flex items-center justify-center shadow-lego-pressed">→</span>
+                Vagratt
               </h3>
-              <ul className="space-y-2">
+              <ul className="space-y-1">
                 {acrossClues.map(({ word, number }) => {
                   const wordComplete = Array.from(word.word).every((letter, i) => {
                     const key = getCellKey(word.row, word.col + i);
@@ -355,8 +355,8 @@ export function CrosswordGame({ data, onNewGame }: Props) {
                   return (
                     <li
                       key={`across-${number}`}
-                      className={`text-sm cursor-pointer hover:bg-purple-50 p-2 rounded-lg transition-colors
-                                 ${wordComplete ? "line-through text-gray-400" : "text-gray-700"}`}
+                      className={`text-sm cursor-pointer hover:bg-lego-yellow/20 p-2 rounded-lg transition-colors font-bold
+                                 ${wordComplete ? "line-through text-lego-black/30" : "text-lego-black/80"}`}
                       onClick={() => {
                         setSelectedCell({ row: word.row, col: word.col });
                         setSelectedDirection("across");
@@ -364,19 +364,19 @@ export function CrosswordGame({ data, onNewGame }: Props) {
                         setTimeout(() => inputRefs.current[key]?.focus(), 0);
                       }}
                     >
-                      <span className="font-bold text-purple-600 mr-2">{number}.</span>
+                      <span className="font-black text-lego-blue mr-2">{number}.</span>
                       {word.clue}
                     </li>
                   );
                 })}
               </ul>
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2">
-                <span className="w-6 h-6 rounded bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">↓</span>
-                Lodrätt
+            <div className="bg-white rounded-lego p-4 shadow-lego-card">
+              <h3 className="text-base font-black text-lego-black mb-3 flex items-center gap-2">
+                <span className="w-7 h-7 rounded-lg bg-lego-red text-white text-xs font-black flex items-center justify-center shadow-lego-pressed">↓</span>
+                Lodratt
               </h3>
-              <ul className="space-y-2">
+              <ul className="space-y-1">
                 {downClues.map(({ word, number }) => {
                   const wordComplete = Array.from(word.word).every((letter, i) => {
                     const key = getCellKey(word.row + i, word.col);
@@ -385,8 +385,8 @@ export function CrosswordGame({ data, onNewGame }: Props) {
                   return (
                     <li
                       key={`down-${number}`}
-                      className={`text-sm cursor-pointer hover:bg-purple-50 p-2 rounded-lg transition-colors
-                                 ${wordComplete ? "line-through text-gray-400" : "text-gray-700"}`}
+                      className={`text-sm cursor-pointer hover:bg-lego-yellow/20 p-2 rounded-lg transition-colors font-bold
+                                 ${wordComplete ? "line-through text-lego-black/30" : "text-lego-black/80"}`}
                       onClick={() => {
                         setSelectedCell({ row: word.row, col: word.col });
                         setSelectedDirection("down");
@@ -394,7 +394,7 @@ export function CrosswordGame({ data, onNewGame }: Props) {
                         setTimeout(() => inputRefs.current[key]?.focus(), 0);
                       }}
                     >
-                      <span className="font-bold text-purple-600 mr-2">{number}.</span>
+                      <span className="font-black text-lego-red mr-2">{number}.</span>
                       {word.clue}
                     </li>
                   );

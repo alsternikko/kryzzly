@@ -27,7 +27,20 @@ function getDifficultyPrompt(difficulty: Difficulty): string {
   }
 }
 
+export const config = {
+  maxDuration: 60,
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // CORS headers
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -109,6 +122,7 @@ Svara ENBART med ett JSON-objekt (ingen markdown, inga kodblock), med denna stru
     return res.status(200).json(data);
   } catch (err) {
     console.error("Crossword generation failed:", err);
-    return res.status(500).json({ error: "Failed to generate crossword" });
+    const message = err instanceof Error ? err.message : "Unknown error";
+    return res.status(500).json({ error: `Kunde inte skapa korsordet: ${message}` });
   }
 }

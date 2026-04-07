@@ -49,21 +49,24 @@ function App() {
     <div className="min-h-screen px-4 py-6 md:py-10">
       {/* Header */}
       <header className="text-center mb-8 md:mb-12">
-        <h1 className="text-4xl md:text-5xl font-extrabold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 bg-clip-text text-transparent">
-          Kryzzly
-        </h1>
-        <p className="text-gray-500 text-sm md:text-base mt-1">
-          Korsord för barn och ungdomar
+        <div className="inline-block bg-lego-red px-8 py-3 rounded-lego shadow-lego-lg mb-3 transform -rotate-1">
+          <h1 className="text-3xl md:text-5xl font-black text-lego-yellow tracking-tight"
+              style={{ textShadow: '2px 2px 0 rgba(0,0,0,0.2)' }}>
+            KRYZZLY
+          </h1>
+        </div>
+        <p className="text-lego-black/60 text-sm md:text-base font-bold mt-2">
+          Korsord for barn och ungdomar
         </p>
       </header>
 
       {/* Error banner */}
       {error && (
-        <div className="max-w-2xl mx-auto mb-6 p-4 rounded-2xl bg-red-50 border-2 border-red-200 text-center">
-          <p className="text-red-700 text-sm">{error}</p>
+        <div className="max-w-2xl mx-auto mb-6 p-4 rounded-lego bg-lego-red/10 border-3 border-lego-red/30 text-center shadow-lego-card">
+          <p className="text-lego-red text-sm font-bold">{error}</p>
           <button
             onClick={() => setError(null)}
-            className="mt-2 text-xs text-red-500 underline hover:text-red-700"
+            className="mt-2 text-xs text-lego-red/70 underline hover:text-lego-red font-bold"
           >
             Stäng
           </button>
@@ -85,7 +88,7 @@ function App() {
       )}
 
       {/* Footer */}
-      <footer className="text-center mt-12 pb-6 text-xs text-gray-400">
+      <footer className="text-center mt-12 pb-6 text-xs text-lego-black/30 font-bold">
         Kryzzly — Drivs av AI
       </footer>
     </div>
