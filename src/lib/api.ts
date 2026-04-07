@@ -1,19 +1,37 @@
 import type { CrosswordData, Difficulty } from "./types";
+import { getRandomPuzzle } from "./puzzleBank";
 
 export async function generateCrossword(
   category: string,
-  difficulty: Difficulty
+  difficulty: Difficulty,
+  useAI: boolean = false
 ): Promise<CrosswordData> {
-  const response = await fetch("/api/generate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ category, difficulty }),
-  });
+  // If AI requested, try API first
+  if (useAI) {
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, difficulty }),
+      });
 
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({ error: "Okänt fel" }));
-    throw new Error(err.error || `API-fel: ${response.status}`);
+      if (response.ok) {
+        return response.json();
+      }
+
+      // API failed — fall through to offline bank
+      const err = await response.json().catch(() => null);
+      console.warn("AI generation failed, falling back to puzzle bank:", err?.error);
+    } catch (e) {
+      console.warn("AI generation failed, falling back to puzzle bank:", e);
+    }
   }
 
-  return response.json();
+  // Use offline puzzle bank
+  const puzzle = getRandomPuzzle(category, difficulty);
+  if (puzzle) {
+    return puzzle;
+  }
+
+  throw new Error("Inget korsord hittades för denna kombination. Prova en annan kategori.");
 }

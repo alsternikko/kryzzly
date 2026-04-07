@@ -5,9 +5,11 @@ import { buildGrid, type GridData } from "../lib/grid";
 interface Props {
   data: CrosswordData;
   onNewGame: () => void;
+  onNewPuzzle: () => void;
+  onGenerateAI: () => void;
 }
 
-export function CrosswordGame({ data, onNewGame }: Props) {
+export function CrosswordGame({ data, onNewGame, onNewPuzzle, onGenerateAI }: Props) {
   const gridData = useRef<GridData>(buildGrid(data.words));
   const { cells, rows, cols, numberedWords } = gridData.current;
 
@@ -233,12 +235,29 @@ export function CrosswordGame({ data, onNewGame }: Props) {
             Visa ord
           </button>
           <button
-            onClick={onNewGame}
+            onClick={onNewPuzzle}
             className="px-4 py-2 rounded-lego text-sm font-extrabold bg-lego-yellow text-lego-black
                        shadow-lego hover:shadow-lego-pressed hover:translate-y-[2px]
                        active:shadow-none active:translate-y-[4px] transition-all duration-100"
           >
             Nytt korsord
+          </button>
+          <button
+            onClick={onGenerateAI}
+            className="px-4 py-2 rounded-lego text-sm font-extrabold bg-lego-blue text-white
+                       shadow-lego hover:shadow-lego-pressed hover:translate-y-[2px]
+                       active:shadow-none active:translate-y-[4px] transition-all duration-100"
+          >
+            Generera med AI
+          </button>
+          <button
+            onClick={onNewGame}
+            className="px-4 py-2 rounded-lego text-sm font-extrabold bg-white text-lego-black
+                       border-2 border-lego-black/10 shadow-lego
+                       hover:shadow-lego-pressed hover:translate-y-[2px]
+                       active:shadow-none active:translate-y-[4px] transition-all duration-100"
+          >
+            Byt amne
           </button>
         </div>
       </div>

@@ -11,6 +11,7 @@ type AppStep = "category" | "difficulty" | "loading" | "playing";
 function App() {
   const [step, setStep] = useState<AppStep>("category");
   const [category, setCategory] = useState("");
+  const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [crosswordData, setCrosswordData] = useState<CrosswordData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,17 +20,52 @@ function App() {
     setStep("difficulty");
   };
 
-  const handleDifficultySelect = async (difficulty: Difficulty) => {
+  const handleDifficultySelect = (diff: Difficulty) => {
+    setDifficulty(diff);
+    setError(null);
+    // Try offline bank first (instant)
+    try {
+      const data = generateCrossword(category, diff, false);
+      // generateCrossword returns a Promise but for offline it resolves sync-like
+      // We need to handle it as async anyway
+      Promise.resolve(data).then((result) => {
+        setCrosswordData(result);
+        setStep("playing");
+      }).catch((err) => {
+        console.error("Failed:", err);
+        setError(err instanceof Error ? err.message : "Något gick fel.");
+      });
+    } catch (err) {
+      console.error("Failed:", err);
+      setError(err instanceof Error ? err.message : "Något gick fel.");
+    }
+  };
+
+  const handleGenerateAI = async () => {
     setStep("loading");
     setError(null);
     try {
-      const data = await generateCrossword(category, difficulty);
+      const data = await generateCrossword(category, difficulty, true);
       setCrosswordData(data);
       setStep("playing");
     } catch (err) {
-      console.error("Failed to generate crossword:", err);
-      setError(err instanceof Error ? err.message : "Något gick fel. Försök igen.");
-      setStep("difficulty");
+      console.error("AI generation failed:", err);
+      setError(err instanceof Error ? err.message : "Något gick fel.");
+      setStep("playing");
+    }
+  };
+
+  const handleNewPuzzle = () => {
+    setError(null);
+    try {
+      Promise.resolve(generateCrossword(category, difficulty, false)).then((result) => {
+        setCrosswordData(result);
+      }).catch(() => {
+        // No more offline puzzles, go back to category
+        handleNewGame();
+      });
+    } catch {
+      handleNewGame();
     }
   };
 
@@ -84,7 +120,12 @@ function App() {
       )}
       {step === "loading" && <LoadingScreen category={category} />}
       {step === "playing" && crosswordData && (
-        <CrosswordGame data={crosswordData} onNewGame={handleNewGame} />
+        <CrosswordGame
+          data={crosswordData}
+          onNewGame={handleNewGame}
+          onNewPuzzle={handleNewPuzzle}
+          onGenerateAI={handleGenerateAI}
+        />
       )}
 
       {/* Footer */}
